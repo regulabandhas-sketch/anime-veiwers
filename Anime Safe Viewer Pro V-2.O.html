@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Safe Viewer Pro V-2.O</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+ --accent:#00e5ff;
+ --accent2:#ff007f;
+ --bg1:#0a0f1b;
+ --bg2:#1a0033;
+ --bg3:#001a26;
+ --card:#ffffff14;
+ --cardBorder:#ffffff22;
+}
+
+body{
+ font-family:system-ui,Arial;
+ background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+ color:#fff;
+ min-height:100vh;
+}
+
+header{
+ padding:20px;
+ text-align:center;
+ background:rgba(0,0,0,.6);
+ backdrop-filter:blur(8px);
+}
+
+h1{
+ font-size:28px;
+ background:linear-gradient(90deg,var(--accent),var(--accent2));
+ -webkit-background-clip:text;
+ -webkit-text-fill-color:transparent;
+}
+
+.controls{
+ display:flex;
+ gap:10px;
+ justify-content:center;
+ flex-wrap:wrap;
+ margin-top:15px;
+}
+
+select,input,button{
+ padding:12px 18px;
+ border-radius:25px;
+ border:none;
+ font-weight:600;
+}
+
+select,button{background:var(--accent);color:#000}
+input{background:#fff}
+
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px;
+ padding:20px;
+}
+
+.card{
+ background:var(--card);
+ border-radius:18px;
+ border:1px solid var(--cardBorder);
+ cursor:pointer;
+ overflow:hidden;
+ transition:.3s;
+}
+
+.card:hover{
+ transform:translateY(-6px);
+ box-shadow:0 0 18px var(--accent);
+}
+
+.card img{
+ width:100%;
+ height:140px;
+ object-fit:cover;
+}
+
+.card h4{text-align:center;padding:12px}
+
+.actions{text-align:center;margin:10px}
+.actions button{margin:5px}
+
+iframe{
+ width:100%;
+ height:70vh;
+ border:none;
+ border-radius:18px;
+ background:#000;
+}
+
+footer{
+ text-align:center;
+ padding:15px;
+ opacity:.7;
+ cursor:pointer;
+ user-select:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Anime Safe Viewer Pro V-2.O</h1>
+
+<div class="controls">
+<select id="siteSelect">
+ <option value="">🌸 Select Website</option>
+ <option value="https://watchanimeworld.in/">WatchAnimeWorld</option>
+ <option value="https://animesalt.top/">AnimeSalt</option>
+ <option value="https://animelok.to/home">AnimeLok</option>
+ <option value="https://animerulz.com.in">Animerulz</option>
+ <option value="https://aniwave.com.pl/">Aniwave</option>
+</select>
+
+<input id="quickUrl" placeholder="Paste allowed URL">
+<button id="loadBtn">Load</button>
+
+<select id="historySelect">
+ <option value="">🕒 History</option>
+</select>
+
+<button id="clearHistory">Clear History</button>
+</div>
+</header>
+
+<section class="cards">
+<div class="card" data-url="https://watchanimeworld.in/"><img src="./Anime Safe Viewer Pro V-2.O_files/54.png"><h4>WatchAnimeWorld</h4></div>
+<div class="card" data-url="https://animesalt.top/"><img src="./Anime Safe Viewer Pro V-2.O_files/55.png"><h4>AnimeSalt</h4></div>
+<div class="card" data-url="https://animelok.to/home"><img src="./Anime Safe Viewer Pro V-2.O_files/56.png"><h4>AnimeLok</h4></div>
+<div class="card" data-url="https://animerulz.com.in"><img src="./Anime Safe Viewer Pro V-2.O_files/49.png"><h4>Animerulz</h4></div>
+<div class="card" data-url="https://aniwave.com.pl/"><img src="./Anime Safe Viewer Pro V-2.O_files/58.png"><h4>Aniwave</h4></div>
+</section>
+
+<div class="actions">
+<button id="fullscreen">⛶ Fullscreen</button>
+<button id="reload">⟳ Reload</button>
+<button id="clear">🧹 Clear</button>
+<button id="pip">📺 PiP</button>
+</div>
+
+<iframe id="viewer"
+ sandbox="allow-scripts allow-forms allow-same-origin allow-presentation"
+ allowfullscreen></iframe>
+
+<footer id="stableTrigger">⚔️ Stable Build</footer>
+
+<script>
+const viewer=document.getElementById("viewer");
+const historySelect=document.getElementById("historySelect");
+
+/* HISTORY */
+function getHistory(){
+ return JSON.parse(localStorage.getItem("history")||"[]");
+}
+function saveHistory(url){
+ const time=new Date().toLocaleString();
+ let h=getHistory().filter(e=>e.url!==url);
+ h.unshift({url,time});
+ localStorage.setItem("history",JSON.stringify(h.slice(0,10)));
+ renderHistory();
+}
+function renderHistory(){
+ historySelect.innerHTML='<option value="">🕒 History</option>';
+ getHistory().forEach(i=>{
+  const o=document.createElement("option");
+  o.value=i.url;
+  o.textContent=`${new URL(i.url).hostname} — ${i.time}`;
+  historySelect.appendChild(o);
+ });
+}
+
+/* LOAD */
+function loadSite(url){
+ if(!url) return;
+ viewer.src=url;
+ localStorage.setItem("lastSite",url);
+ saveHistory(url);
+}
+
+loadBtn.onclick=()=>loadSite(siteSelect.value||quickUrl.value);
+reload.onclick=()=>viewer.src=viewer.src+"";
+clear.onclick=()=>viewer.src="about:blank";
+fullscreen.onclick=()=>viewer.requestFullscreen?.();
+pip.onclick=()=>alert("PiP blocked for iframe.");
+clearHistory.onclick=()=>{
+ localStorage.removeItem("history");
+ renderHistory();
+};
+historySelect.onchange=()=>loadSite(historySelect.value);
+document.querySelectorAll(".card").forEach(c=>{
+ c.onclick=()=>loadSite(c.dataset.url);
+});
+window.onload=()=>{
+ renderHistory();
+ const last=localStorage.getItem("lastSite");
+ if(last) viewer.src=last;
+};
+</script>
+</body>
+</html>
